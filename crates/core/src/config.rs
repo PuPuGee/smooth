@@ -55,7 +55,7 @@ choice!(MotionStyle { Springy, Calm });
 choice!(MotionSpeed { Normal, Relaxed, Snappy });
 choice!(Clock { Auto, H24, H12 });
 choice!(Units { Celsius, Fahrenheit });
-choice!(Lang { Auto, En, Pl });
+choice!(Lang { Auto, En, Pl, Zh });
 choice!(Size { Normal, Small, Large, Larger });
 choice!(Engine { Google, DuckDuckGo, Bing, Brave });
 
@@ -464,6 +464,15 @@ mod tests {
         let saved = Config::parse(&toml::to_string_pretty(&c).unwrap());
         assert!(saved.bar.middle_click_closes);
         assert!(!saved.bar.magnify);
+    }
+
+    #[test]
+    fn chinese_is_remembered() {
+        let mut c = Config::default();
+        c.general.language = Lang::Zh;
+        let saved = toml::to_string_pretty(&c).unwrap();
+        assert!(saved.contains("language = \"zh\""), "{saved}");
+        assert_eq!(Config::parse(&saved).general.language, Lang::Zh);
     }
 
     #[test]

@@ -304,9 +304,11 @@ fn island(f: &mut Flow, st: &State, ctx: Ctx, i: Island) {
                     f.sized(&format!("{}%", b.percent), "88%", 12.5, 400, c.dim);
                 }
             });
-            let now = smooth_core::i18n::long_date(day) + ", " + &st.clock(minutes(st.now));
+            let sep = if smooth_core::i18n::chinese() { " " } else { ", " };
+            let now = smooth_core::i18n::long_date(day) + sep + &st.clock(minutes(st.now));
             chunk(f, tr("Home"), now, Act::Toggle(What::Home), &mut |f| {
-                f.text(&format!("{} {}", weekday_short(day.weekday()), day.d), 13.0, 400, c.dim);
+                let d = if smooth_core::i18n::chinese() { format!("{}月{}日", day.m, day.d) } else { format!("{} {}", weekday_short(day.weekday()), day.d) };
+                f.text(&d, 13.0, 400, c.dim);
                 f.gap(7.0);
                 f.sized(&st.clock(minutes(st.now)), &st.clock(20 * 60), 13.5, 600, c.text);
             });
@@ -530,6 +532,8 @@ pub fn greeting(st: &State) -> String {
     let name = if st.cfg.general.name.is_empty() { st.user.split(' ').next().unwrap_or("") } else { &st.cfg.general.name };
     if name.is_empty() {
         hello.into()
+    } else if smooth_core::i18n::chinese() {
+        format!("{hello}，{name}")
     } else {
         format!("{hello}, {name}")
     }
